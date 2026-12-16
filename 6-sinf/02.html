@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qadimgi odamlar krossvordi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;800&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: classroom puzzle, warm and clear, a teacher's handout made playable
+   IDEA: a cave wall in Teshiktosh — the grid is cut into ochre stone
+   PICTURE: the crossword itself, large, top of the page
+   COLOUR and TYPE: ochre #b5652b lead, stone #efe6d6, charcoal ink #2b231d, accent moss #2f7d4a for correct; Alegreya + Alegreya Sans
+   LAYOUT: title, grid, active-clue bar, buttons, then two clue columns; stacks under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#efe6d6,#1d1813);--panel:light-dark(#fbf6ec,#2a231c);--ink:light-dark(#2b231d,#f1e7d8);--mute:light-dark(#7a6a58,#b3a28d);--och:light-dark(#b5652b,#d98a4e);--cell:light-dark(#fffdf8,#f4ecdf);--hi:light-dark(#f6d9b3,#f0c995);--sel:light-dark(#e9a96a,#e9a96a);--ok:#2f7d4a;--bad:#b3261e;--wall:light-dark(#d8c7ad,#3a3026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,12px);max-width:1240px;margin:0 auto}
+h1{font:800 clamp(28px,4.4vw,44px)/1.05 Alegreya,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.wall{background:var(--wall);border-radius:18px;padding:clamp(10px,2.4vw,26px);display:flex;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -6px 14px rgba(0,0,0,.12)}
+.grid{display:grid;gap:2px;--c:min(38px,calc((100vw - 8vw - 60px)/var(--w)))}
+.grid>div{width:var(--c);height:var(--c);position:relative}
+.cl{background:var(--cell);border-radius:3px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.cl input{all:unset;width:100%;height:100%;text-align:center;font:700 calc(var(--c)*.52) 'Alegreya Sans',sans-serif;color:#2b231d;text-transform:uppercase;caret-color:transparent;cursor:pointer;border-radius:3px}
+.cl.h{background:var(--hi)}.cl.s{background:var(--sel)}
+.cl.ok input{color:var(--ok)}.cl.bad input{color:var(--bad)}
+.cl input:focus-visible{outline:2px solid var(--och)}
+.cl i{position:absolute;top:1px;left:2px;font:700 calc(var(--c)*.26)/1 'Alegreya Sans',sans-serif;color:#7a5530;pointer-events:none;font-style:normal}
+.bar{margin:14px 0 10px;background:var(--panel);border-left:5px solid var(--och);padding:10px 14px;border-radius:8px;min-height:48px;font-size:17px}
+.bar b{color:var(--och)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+button{font:700 15px 'Alegreya Sans',sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--och);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--och);color:#fff}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.msg{min-height:24px;font-weight:700;margin-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+h2{font:800 22px/1.2 Alegreya,serif;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid var(--och)}
+ol{list-style:none;margin:0;padding:0}
+li{padding:7px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+li:hover{background:var(--panel)}li.on{background:var(--hi);color:#2b231d}li.done{opacity:.55}
+li b{color:var(--och)}li.on b{color:#7a3d12}
+.n{color:var(--mute);font-size:14px;white-space:nowrap}
+.foot{color:var(--mute);font-size:14px;margin-top:22px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.cl.win{animation:pop .5s ease both}@keyframes pop{50%{transform:scale(1.12)}}}
+</style></head><body>
+<main class="band"><p style="margin:0 0 10px"><a href="../index.html" style="color:var(--och);font-weight:700">← Barcha krossvordlar</a></p>
+<h1>Eng qadimgi odamlarning rivojlanish bosqichlari</h1>
+<p class="sub">6-sinf Qadimgi dunyo tarixi (2022), 2-§, 11–16-betlar. Katakni bosing yoki savolni tanlang va javobni yozing. Har bir katakka bitta harf.</p>
+<div class="wall"><div class="grid" id="g"></div></div>
+<div class="bar" id="bar">Savolni tanlang.</div>
+<div class="btns"><button class="p" id="chk">Tekshirish</button><button id="rw">So'zni ochish</button><button id="ra">Hammasini ochish</button><button id="clr">Tozalash</button></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div class="cols"><section><h2>Gorizontal bo'yicha</h2><ol id="la"></ol></section><section><h2>Vertikal bo'yicha</h2><ol id="lv"></ol></section></div>
+<p class="foot">Chop etish uchun javobsiz va javobli PDF varaqlar alohida berilgan.</p>
+</main>
+<script>
+{
+const D={"h": 13, "w": 16, "cells": {"3,2": "S", "3,3": "E", "3,4": "L", "3,5": "U", "3,6": "N", "3,7": "G", "3,8": "U", "3,9": "R", "0,6": "N", "1,6": "E", "2,6": "A", "4,6": "D", "5,6": "E", "6,6": "R", "7,6": "T", "8,6": "A", "9,6": "L", "2,4": "A", "4,4": "T", "5,4": "A", "6,4": "M", "7,4": "I", "8,4": "R", "9,4": "A", "7,0": "T", "7,1": "E", "7,2": "S", "7,3": "H", "7,5": "K", "7,7": "O", "7,8": "S", "7,9": "H", "1,5": "P", "1,7": "T", "1,8": "R", "1,9": "O", "1,10": "G", "1,11": "L", "1,12": "I", "1,13": "F", "6,9": "C", "8,9": "O", "9,9": "P", "10,9": "P", "11,9": "E", "12,9": "R", "4,1": "T", "5,1": "O", "6,1": "T", "8,1": "M", "9,1": "I", "10,1": "Z", "11,1": "M", "2,13": "E", "3,13": "T", "4,13": "I", "5,13": "S", "6,13": "H", "7,13": "I", "8,13": "Z", "9,13": "M", "10,7": "K", "10,8": "A", "10,10": "O", "10,11": "V", "10,12": "A", "11,2": "U", "11,3": "Z", "11,4": "L", "11,5": "I", "11,6": "K", "5,10": "B", "5,11": "O", "5,12": "Y", "5,14": "U", "5,15": "N", "4,15": "A", "6,15": "I", "7,15": "M", "8,15": "I", "9,15": "Z", "10,15": "M", "2,11": "A", "3,11": "S", "4,11": "K", "12,7": "A", "12,8": "F", "12,10": "I", "12,11": "K", "12,12": "A", "7,11": "O", "8,11": "L", "9,11": "O"}, "num": {"0,6": 1, "1,5": 2, "1,11": 3, "1,13": 4, "2,4": 5, "3,2": 6, "4,1": 7, "4,15": 8, "5,10": 9, "6,9": 10, "7,0": 11, "7,11": 12, "10,7": 13, "11,1": 14, "12,7": 15}, "A": [[2, "Toshga o'yilgan yoki chizilgan qadimiy tasvirlar qanday ataladi?", 9], [6, "Farg'ona vodiysida joylashgan, toshdan yasalgan qadimiy mehnat qurollari topilgan g'or-makon qaysi?", 8], [9, "Teshiktosh g'ori qaysi tog'larda joylashgan?", 6], [11, "Boysun tog'larida joylashgan, 8–9 yashar neandertal bolaning suyak qoldiqlari topilgan mashhur g'or qanday ataladi?", 10], [13, "Boshqirdiston (Rossiya) hududida joylashgan, qadimgi rasmlar topilgan g'or qaysi?", 6], [14, "Ilk paleolit oxirlarida boshlanib, odamlarni issiqroq va pana joy izlashga majbur qilgan \"Buyuk ...\" davri qanday ataladi?", 6], [15, "Yoshi 2 million yildan oshadigan eng qadimgi odam suyaklari qaysi qit'aning sharqiy qismidan topilgan?", 6]], "V": [[1, "Teshiktosh g'oridan suyak qoldiqlari topilgan 8–9 yashar bola qadimgi odamlarning qaysi turiga mansub?", 10], [3, "Eng qadimgi rasmlar topilgan, Fransiyada joylashgan g'or qaysi?", 5], [4, "Ayrim buyumlar omad keltirishi yoki balo-qazoni daf qilishiga ishonish qanday ataladi?", 9], [5, "Dastlabki qoya tasvirlarini arxeologning qizalog'i kashf qilgan Ispaniyadagi g'or qanday nomlanadi?", 8], [7, "Odamlar guruhining biror hayvon yoki o'simlik turi bilan qarindoshligiga ishonish qanday ataladi?", 8], [8, "Atrof-muhitdagi har bir narsaning joni va ruhi borligiga ishonish qanday ataladi?", 7], [10, "O'rta Osiyoda topilgan, bir tomoni urib o'tkirlangan qo'pol tosh qurollar arxeologiyada qanday ataladi?", 7], [12, "\"Tik yuruvchi odam\" chaqmoq zarbidan yong'in chiqqan o'rmonda tabiatning qaysi in'omidan foydalanishni bilib olgan?", 4]], "words": [[6, "SELUNGUR", 3, 2, "A"], [1, "NEANDERTAL", 0, 6, "D"], [5, "ALTAMIRA", 2, 4, "D"], [11, "TESHIKTOSH", 7, 0, "A"], [2, "PETROGLIF", 1, 5, "A"], [10, "CHOPPER", 6, 9, "D"], [7, "TOTEMIZM", 4, 1, "D"], [4, "FETISHIZM", 1, 13, "D"], [13, "KAPOVA", 10, 7, "A"], [14, "MUZLIK", 11, 1, "A"], [9, "BOYSUN", 5, 10, "A"], [8, "ANIMIZM", 4, 15, "D"], [3, "LASKO", 1, 11, "D"], [15, "AFRIKA", 12, 7, "A"], [12, "OLOV", 7, 11, "D"]], "title": "2-§. Eng qadimgi odamlarning rivojlanish bosqichlari — krossvord", "sub": "6-sinf Qadimgi dunyo tarixi (2022), 11–16-betlar. Har bir katakka bitta harf yoziladi."};
+const g=document.getElementById('g'),bar=document.getElementById('bar'),msg=document.getElementById('msg');
+const words=D.words.map(([n,w,r,c,d])=>({n,w,d,cells:[...w].map((_,i)=>d==='A'?[r,c+i]:[r+i,c]),clue:(d==='A'?D.A:D.V).find(x=>x[0]===n)[1]}));
+g.style.setProperty('--w',D.w);g.style.gridTemplateColumns=`repeat(${D.w},var(--c))`;
+const inp={};let cur=null,dir='A';
+for(let r=0;r<D.h;r++)for(let c=0;c<D.w;c++){const k=r+','+c,d=document.createElement('div');
+ if(D.cells[k]){d.className='cl';const n=D.num[k];if(n){const i=document.createElement('i');i.textContent=n;d.appendChild(i)}
+  const e=document.createElement('input');e.maxLength=1;e.id='c'+r+'_'+c;e.setAttribute('aria-label',`Katak ${r+1}-qator ${c+1}-ustun`);e.autocomplete='off';e.autocapitalize='characters';d.appendChild(e);inp[k]=e;
+  e.addEventListener('focus',()=>{});e.addEventListener('mousedown',ev=>{ev.preventDefault();clickCell(r,c)});
+  e.addEventListener('keydown',ev=>key(ev,r,c));e.addEventListener('input',ev=>typed(ev,r,c))}
+ g.appendChild(d)}
+const wordsAt=(r,c)=>words.filter(w=>w.cells.some(([a,b])=>a===r&&b===c));
+function sel(w,r,c){cur=w;dir=w.d;document.querySelectorAll('.cl').forEach(x=>x.classList.remove('h','s'));
+ w.cells.forEach(([a,b])=>inp[a+','+b].parentNode.classList.add('h'));
+ if(r==null){const f=w.cells.find(([a,b])=>!inp[a+','+b].value)||w.cells[0];[r,c]=f}
+ inp[r+','+c].parentNode.classList.add('s');inp[r+','+c].focus({preventScroll:true});
+ bar.innerHTML='';const b=document.createElement('b');b.textContent=`${w.n}. ${w.d==='A'?'Gorizontal':'Vertikal'}: `;bar.append(b,document.createTextNode(`${w.clue} (${w.w.length} harf)`));
+ document.querySelectorAll('li').forEach(l=>l.classList.toggle('on',l.dataset.k===w.d+w.n))}
+function clickCell(r,c){const ws=wordsAt(r,c);let w=ws.find(x=>x.d===dir)||ws[0];
+ if(cur&&ws.length>1&&ws.includes(cur)&&document.activeElement===inp[r+','+c])w=ws.find(x=>x!==cur);
+ sel(w,r,c)}
+function idx(r,c){return cur.cells.findIndex(([a,b])=>a===r&&b===c)}
+function move(r,c,s){const i=idx(r,c)+s;if(i>=0&&i<cur.cells.length){const[a,b]=cur.cells[i];sel(cur,a,b)}}
+function typed(ev,r,c){const e=ev.target;let v=e.value.replace(/[^a-zA-ZʻʼʻO‘'’]/g,'').slice(-1).toUpperCase();e.value=v;e.parentNode.classList.remove('ok','bad');if(v)move(r,c,1);done()}
+function key(ev,r,c){const K=ev.key;
+ if(K==='Backspace'&&!inp[r+','+c].value){ev.preventDefault();move(r,c,-1);const[a,b]=cur.cells[Math.max(0,idx(r,c))];}
+ else if(K.startsWith('Arrow')){ev.preventDefault();const dr={ArrowUp:-1,ArrowDown:1}[K]||0,dc={ArrowLeft:-1,ArrowRight:1}[K]||0;
+  const nd=dc?'A':'D';const k=(r+dr)+','+(c+dc);
+  if(inp[k]){const ws=wordsAt(r+dr,c+dc);sel(ws.find(x=>x.d===nd)||ws[0],r+dr,c+dc)}}
+ else if(K==='Enter'){ev.preventDefault();const i=words.indexOf(cur);sel(words[(i+1)%words.length])}
+ else if(K.length===1&&/[a-z]/i.test(K)){ev.preventDefault();inp[r+','+c].value=K.toUpperCase();inp[r+','+c].parentNode.classList.remove('ok','bad');move(r,c,1);done()}}
+function list(id,d){const ol=document.getElementById(id);
+ words.filter(w=>w.d===d).sort((a,b)=>a.n-b.n).forEach(w=>{const li=document.createElement('li');li.dataset.k=d+w.n;
+  const b=document.createElement('b');b.textContent=w.n+'. ';const s=document.createElement('span');s.className='n';s.textContent=` (${w.w.length} harf)`;
+  li.append(b,document.createTextNode(w.clue),s);li.tabIndex=0;li.onclick=()=>sel(w);li.onkeydown=e=>{if(e.key==='Enter')sel(w)};ol.appendChild(li)})}
+list('la','A');list('lv','D');
+function done(){words.forEach(w=>{const ok=w.cells.every(([a,b])=>inp[a+','+b].value===D.cells[a+','+b]);const l=document.querySelector(`li[data-k="${w.d+w.n}"]`);l.classList.toggle('done',ok)});
+ const all=Object.keys(inp).every(k=>inp[k].value===D.cells[k]);if(all){msg.style.color='var(--ok)';msg.textContent='Barakalla! Krossvord to‘liq va to‘g‘ri yechildi.';document.querySelectorAll('.cl').forEach((x,i)=>{x.style.animationDelay=(i*12)+'ms';x.classList.add('win')})}}
+document.getElementById('chk').onclick=()=>{let f=0,b=0,e=0;for(const k in inp){const p=inp[k].parentNode;p.classList.remove('ok','bad');if(!inp[k].value){e++;continue}if(inp[k].value===D.cells[k]){p.classList.add('ok');f++}else{p.classList.add('bad');b++}}
+ msg.style.color=b?'var(--bad)':'var(--ok)';msg.textContent=`To‘g‘ri: ${f}, xato: ${b}, bo‘sh: ${e} ta katak.`;done()};
+document.getElementById('rw').onclick=()=>{if(!cur){msg.textContent='Avval savolni tanlang.';return}cur.cells.forEach(([a,b])=>{inp[a+','+b].value=D.cells[a+','+b];inp[a+','+b].parentNode.classList.add('ok')});done()};
+document.getElementById('ra').onclick=()=>{for(const k in inp){inp[k].value=D.cells[k];inp[k].parentNode.classList.remove('bad')}msg.style.color='var(--ok)';msg.textContent='Barcha javoblar ochildi.';done()};
+document.getElementById('clr').onclick=()=>{for(const k in inp){inp[k].value='';inp[k].parentNode.classList.remove('ok','bad','win')}document.querySelectorAll('li').forEach(l=>l.classList.remove('done'));msg.textContent=''};
+sel(words.filter(w=>w.d==='A').sort((a,b)=>a.n-b.n)[0]);
+}
+</script></body></html>
